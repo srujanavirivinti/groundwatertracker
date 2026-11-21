@@ -1,0 +1,570 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>HydroWatch // Realtime Analytics & Audit Portal</title>
+    <!-- Bootstrap CSS -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <!-- FontAwesome Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <!-- Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+    <!-- Chart.js -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+    <style>
+        :root {
+            --bg-body: #05070a;
+            --bg-card: rgba(15, 23, 42, 0.75);
+            --bg-card-hover: rgba(20, 30, 55, 0.85);
+            --border-glow: rgba(56, 189, 248, 0.2);
+            --accent-cyan: #38bdf8;
+            --accent-emerald: #10b981;
+            --accent-purple: #a855f7;
+            --accent-amber: #f59e0b;
+            --accent-rose: #f43f5e;
+            --text-heading: #f8fafc;
+            --text-body: #cbd5e1;
+            --text-dim: #64748b;
+        }
+
+        /* Base Reset & Background */
+        html, body {
+            background-color: var(--bg-body) !important;
+            color: var(--text-body) !important;
+            font-family: 'Inter', sans-serif !important;
+            min-height: 100vh;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            background-image: 
+                radial-gradient(circle at 15% 20%, rgba(56, 189, 248, 0.05) 0%, transparent 45%),
+                radial-gradient(circle at 85% 80%, rgba(16, 185, 129, 0.05) 0%, transparent 45%),
+                linear-gradient(rgba(255, 255, 255, 0.015) 1px, transparent 1px),
+                linear-gradient(90deg, rgba(255, 255, 255, 0.015) 1px, transparent 1px) !important;
+            background-size: 100% 100%, 100% 100%, 36px 36px, 36px 36px !important;
+        }
+
+        .font-mono {
+            font-family: 'JetBrains Mono', monospace !important;
+        }
+
+        /* Header */
+        .app-header {
+            background: rgba(10, 15, 26, 0.9) !important;
+            backdrop-filter: blur(12px);
+            border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.5);
+        }
+
+        .brand-icon {
+            width: 42px;
+            height: 42px;
+            background: linear-gradient(135deg, rgba(56, 189, 248, 0.2), rgba(16, 185, 129, 0.1));
+            border: 1px solid var(--accent-cyan);
+            border-radius: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            box-shadow: 0 0 15px rgba(56, 189, 248, 0.25);
+        }
+
+        /* Modern Dark Cards */
+        .card {
+            background: var(--bg-card) !important;
+            backdrop-filter: blur(12px);
+            border: 1px solid rgba(255, 255, 255, 0.08) !important;
+            border-radius: 12px !important;
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.4) !important;
+            transition: all 0.25s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        .metric-card:hover {
+            background: var(--bg-card-hover) !important;
+            border-color: var(--border-glow) !important;
+            transform: translateY(-3px);
+            box-shadow: 0 12px 30px rgba(0, 0, 0, 0.6), 0 0 20px rgba(56, 189, 248, 0.15) !important;
+        }
+
+        .metric-icon-wrapper {
+            width: 48px;
+            height: 48px;
+            border-radius: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.2rem;
+        }
+
+        /* Color Utility Wrappers */
+        .icon-cyan {
+            background: rgba(56, 189, 248, 0.12);
+            color: var(--accent-cyan);
+            border: 1px solid rgba(56, 189, 248, 0.3);
+        }
+
+        .icon-emerald {
+            background: rgba(16, 185, 129, 0.12);
+            color: var(--accent-emerald);
+            border: 1px solid rgba(16, 185, 129, 0.3);
+        }
+
+        .icon-rose {
+            background: rgba(244, 63, 94, 0.12);
+            color: var(--accent-rose);
+            border: 1px solid rgba(244, 63, 94, 0.3);
+        }
+
+        .icon-purple {
+            background: rgba(168, 85, 247, 0.12);
+            color: var(--accent-purple);
+            border: 1px solid rgba(168, 85, 247, 0.3);
+        }
+
+        /* Text Styles */
+        .text-heading { color: var(--text-heading) !important; }
+        .text-dim { color: var(--text-dim) !important; }
+        .text-cyan { color: var(--accent-cyan) !important; }
+        .text-emerald { color: var(--accent-emerald) !important; }
+        .text-rose { color: var(--accent-rose) !important; }
+        .text-amber { color: var(--accent-amber) !important; }
+
+        /* Badges */
+        .badge-cyan {
+            background: rgba(56, 189, 248, 0.12) !important;
+            color: var(--accent-cyan) !important;
+            border: 1px solid rgba(56, 189, 248, 0.3);
+        }
+
+        .badge-emerald {
+            background: rgba(16, 185, 129, 0.12) !important;
+            color: var(--accent-emerald) !important;
+            border: 1px solid rgba(16, 185, 129, 0.3);
+        }
+
+        .badge-rose {
+            background: rgba(244, 63, 94, 0.12) !important;
+            color: var(--accent-rose) !important;
+            border: 1px solid rgba(244, 63, 94, 0.3);
+        }
+
+        .badge-amber {
+            background: rgba(245, 158, 11, 0.12) !important;
+            color: var(--accent-amber) !important;
+            border: 1px solid rgba(245, 158, 11, 0.3);
+        }
+
+        /* Forms & Inputs */
+        .form-control, .form-select {
+            background-color: rgba(10, 15, 26, 0.8) !important;
+            border: 1px solid rgba(255, 255, 255, 0.12) !important;
+            color: var(--text-heading) !important;
+            border-radius: 8px !important;
+            font-family: 'JetBrains Mono', monospace !important;
+            font-size: 0.9rem;
+        }
+
+        .form-control:focus, .form-select:focus {
+            border-color: var(--accent-cyan) !important;
+            box-shadow: 0 0 12px rgba(56, 189, 248, 0.25) !important;
+        }
+
+        .input-group-text {
+            background-color: rgba(20, 30, 50, 0.8) !important;
+            border: 1px solid rgba(255, 255, 255, 0.12) !important;
+            color: var(--text-dim) !important;
+        }
+
+        /* Gradient Button */
+        .btn-cyan-gradient {
+            background: linear-gradient(135deg, #0284c7, #10b981) !important;
+            color: #ffffff !important;
+            font-weight: 600;
+            border: none !important;
+            border-radius: 8px !important;
+            box-shadow: 0 4px 15px rgba(2, 132, 199, 0.3);
+            transition: all 0.2s ease;
+        }
+
+        .btn-cyan-gradient:hover {
+            transform: translateY(-1px);
+            box-shadow: 0 6px 20px rgba(16, 185, 129, 0.4) !important;
+            opacity: 0.95;
+        }
+
+        /* Tables */
+        .table {
+            --bs-table-bg: transparent !important;
+            color: var(--text-body) !important;
+        }
+
+        .table-head-custom {
+            background: rgba(255, 255, 255, 0.03) !important;
+        }
+
+        .table th {
+            font-size: 0.75rem;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+            color: var(--text-dim) !important;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.08) !important;
+            padding: 12px 16px !important;
+        }
+
+        .table td {
+            border-bottom: 1px solid rgba(255, 255, 255, 0.04) !important;
+            padding: 14px 16px !important;
+        }
+
+        .form-check-input:checked {
+            background-color: var(--accent-cyan) !important;
+            border-color: var(--accent-cyan) !important;
+        }
+    </style>
+</head>
+<body>
+
+    <!-- Header -->
+    <header class="app-header sticky-top py-3 px-4">
+        <div class="container-fluid d-flex align-items-center justify-content-between">
+            <div class="d-flex align-items-center gap-3">
+                <div class="brand-icon">
+                    <i class="fa-solid fa-droplet text-cyan fs-5"></i>
+                </div>
+                <div>
+                    <h5 class="m-0 fw-bold text-heading font-mono">HYDROWATCH <span class="badge badge-cyan ms-1">v2.0</span></h5>
+                    <small class="text-dim">Groundwater Extraction & Anomaly Monitoring Stream</small>
+                </div>
+            </div>
+            <div class="d-flex align-items-center gap-3">
+                <span class="badge badge-emerald px-3 py-2 rounded-pill font-mono">
+                    <i class="fa-solid fa-circle text-emerald me-1 small"></i> SENSOR_STREAM_ONLINE
+                </span>
+                <span class="small border-start ps-3 border-secondary text-dim font-mono" id="liveClock">2026-10-05 | 21:00:00 IST</span>
+            </div>
+        </div>
+    </header>
+
+    <!-- Main Content -->
+    <main class="container-fluid px-4 py-4">
+
+        <!-- KPI Metrics Grid -->
+        <div class="row g-3 mb-4">
+            <div class="col-12 col-sm-6 col-xl-3">
+                <div class="card metric-card h-100">
+                    <div class="card-body d-flex align-items-center justify-content-between">
+                        <div>
+                            <p class="small fw-semibold text-uppercase mb-1 text-dim">Water Depth</p>
+                            <h3 class="fw-bold mb-0 text-heading font-mono">18.4 <span class="fs-6 text-dim font-sans">m</span></h3>
+                            <small class="text-emerald font-mono"><i class="fa-solid fa-arrow-trend-up"></i> +0.3m Recharge</small>
+                        </div>
+                        <div class="metric-icon-wrapper icon-cyan">
+                            <i class="fa-solid fa-water"></i>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="col-12 col-sm-6 col-xl-3">
+                <div class="card metric-card h-100">
+                    <div class="card-body d-flex align-items-center justify-content-between">
+                        <div>
+                            <p class="small fw-semibold text-uppercase mb-1 text-dim">Daily Extraction</p>
+                            <h3 class="fw-bold mb-0 text-heading font-mono" id="kpiExtraction">142.8 <span class="fs-6 text-dim font-sans">kL</span></h3>
+                            <small class="text-dim font-mono">Rollup Aggregate</small>
+                        </div>
+                        <div class="metric-icon-wrapper icon-emerald">
+                            <i class="fa-solid fa-faucet-drip"></i>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="col-12 col-sm-6 col-xl-3">
+                <div class="card metric-card h-100">
+                    <div class="card-body d-flex align-items-center justify-content-between">
+                        <div>
+                            <p class="small fw-semibold text-uppercase mb-1 text-dim">3σ Anomalies</p>
+                            <h3 class="fw-bold mb-0 text-rose font-mono" id="kpiAnomalies">2 <span class="fs-6 text-rose font-sans">Breaches</span></h3>
+                            <small class="text-rose font-mono"><i class="fa-solid fa-circle-exclamation me-1"></i> Trigger Alert</small>
+                        </div>
+                        <div class="metric-icon-wrapper icon-rose">
+                            <i class="fa-solid fa-triangle-exclamation"></i>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="col-12 col-sm-6 col-xl-3">
+                <div class="card metric-card h-100">
+                    <div class="card-body d-flex align-items-center justify-content-between">
+                        <div>
+                            <p class="small fw-semibold text-uppercase mb-1 text-dim">Projected Reserve</p>
+                            <h3 class="fw-bold mb-0 text-heading font-mono">42 <span class="fs-6 text-dim font-sans">Days</span></h3>
+                            <small class="text-dim font-mono">Capacity Baseline</small>
+                        </div>
+                        <div class="metric-icon-wrapper icon-purple">
+                            <i class="fa-solid fa-hourglass-half"></i>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Analytics and Ingestion -->
+        <div class="row g-3 mb-4">
+            <div class="col-12 col-lg-8">
+                <div class="card h-100">
+                    <div class="card-header bg-transparent border-0 pt-3 px-4 d-flex justify-content-between align-items-center">
+                        <h6 class="fw-semibold mb-0 text-heading"><i class="fa-solid fa-chart-line text-cyan me-2"></i> Extraction Log vs 3σ Threshold Cap</h6>
+                        <span class="badge badge-cyan font-mono">LIVE_STREAM</span>
+                    </div>
+                    <div class="card-body px-4 pb-4">
+                        <canvas id="extractionChart" height="280"></canvas>
+                    </div>
+                </div>
+            </div>
+
+            <div class="col-12 col-lg-4">
+                <div class="card h-100">
+                    <div class="card-header bg-transparent border-0 pt-3 px-4">
+                        <h6 class="fw-semibold mb-0 text-heading"><i class="fa-solid fa-sliders text-emerald me-2"></i> Telemetry Ingestion</h6>
+                    </div>
+                    <div class="card-body px-4">
+                        <p class="small mb-3 text-dim">Simulate telemetry inputs to run statistical 3σ evaluations.</p>
+                        
+                        <form id="ingestForm" class="d-flex flex-column gap-3">
+                            <div>
+                                <label class="form-label small fw-semibold text-dim font-mono">> TARGET METER</label>
+                                <select class="form-select" id="inputMeterId">
+                                    <option value="MTR-RES-101">MTR-RES-101 (Residential)</option>
+                                    <option value="MTR-AGR-204">MTR-AGR-204 (Agricultural)</option>
+                                    <option value="MTR-IND-502">MTR-IND-502 (Industrial)</option>
+                                </select>
+                            </div>
+
+                            <div>
+                                <label class="form-label small fw-semibold text-dim font-mono">> VOLUME (kL)</label>
+                                <div class="input-group">
+                                    <input type="number" class="form-control" id="inputVolume" placeholder="e.g. 85.5" min="1" max="200" required>
+                                    <span class="input-group-text font-mono">kL</span>
+                                </div>
+                            </div>
+
+                            <button type="submit" class="btn btn-cyan-gradient py-2 mt-2 font-mono">
+                                <i class="fa-solid fa-bolt me-1"></i> INGEST PAYLOAD
+                            </button>
+                        </form>
+
+                        <hr class="my-4" style="border-color: rgba(255,255,255,0.08);">
+
+                        <div class="d-flex align-items-center justify-content-between">
+                            <span class="small fw-semibold text-dim font-mono">> Auto Simulation Stream:</span>
+                            <div class="form-check form-switch">
+                                <input class="form-check-input" type="checkbox" id="autoStreamSwitch">
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Audit Log Table -->
+        <div class="row g-3">
+            <div class="col-12">
+                <div class="card">
+                    <div class="card-header bg-transparent border-0 pt-3 px-4 d-flex justify-content-between align-items-center">
+                        <div>
+                            <h6 class="fw-semibold mb-0 text-heading"><i class="fa-solid fa-shield-halved text-rose me-2"></i> Trigger Alert Log Stream</h6>
+                            <small class="text-dim">DBMS AFTER INSERT trigger dynamically captured violations</small>
+                        </div>
+                        <span class="badge badge-rose px-3 py-2 font-mono">
+                            <i class="fa-solid fa-bolt me-1"></i> AUDIT_TRIGGER_ACTIVE
+                        </span>
+                    </div>
+                    <div class="card-body px-0 pb-0">
+                        <div class="table-responsive">
+                            <table class="table table-hover align-middle mb-0">
+                                <thead>
+                                    <tr class="table-head-custom">
+                                        <th class="ps-4 font-mono">Timestamp</th>
+                                        <th class="font-mono">Meter ID</th>
+                                        <th>Sector</th>
+                                        <th>Extraction</th>
+                                        <th class="font-mono">Deviation</th>
+                                        <th>Status</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="auditTableBody" class="font-mono">
+                                    <!-- Dynamic Rows -->
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+    </main>
+
+    <!-- Script Inline -->
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+
+            const initialLogs = [
+                { time: '20:42:10', meterId: 'MTR-IND-502', sector: 'Industrial', volume: 94.2, sigma: '+3.8σ', status: 'CRITICAL_BREACH' },
+                { time: '20:30:05', meterId: 'MTR-AGR-204', sector: 'Agricultural', volume: 78.0, sigma: '+3.1σ', status: 'ANOMALY_WARNING' }
+            ];
+
+            let chartInstance = null;
+            let autoStreamInterval = null;
+
+            function initChart() {
+                const ctx = document.getElementById('extractionChart').getContext('2d');
+                
+                const gradientCyan = ctx.createLinearGradient(0, 0, 0, 280);
+                gradientCyan.addColorStop(0, 'rgba(56, 189, 248, 0.35)');
+                gradientCyan.addColorStop(1, 'rgba(56, 189, 248, 0.0)');
+
+                chartInstance = new Chart(ctx, {
+                    type: 'line',
+                    data: {
+                        labels: ['15:00', '16:00', '17:00', '18:00', '19:00', '20:00', 'Current'],
+                        datasets: [
+                            {
+                                label: 'Extraction Volume (kL)',
+                                data: [22, 25, 21, 28, 24, 26, 32],
+                                borderColor: '#38bdf8',
+                                borderWidth: 2.5,
+                                backgroundColor: gradientCyan,
+                                fill: true,
+                                tension: 0.35,
+                                pointBackgroundColor: '#38bdf8',
+                                pointBorderColor: '#ffffff',
+                                pointHoverRadius: 6
+                            },
+                            {
+                                label: '3σ Threshold Cap (35 kL)',
+                                data: [35, 35, 35, 35, 35, 35, 35],
+                                borderColor: '#f43f5e',
+                                borderDash: [6, 6],
+                                borderWidth: 1.5,
+                                pointRadius: 0,
+                                fill: false
+                            }
+                        ]
+                    },
+                    options: {
+                        responsive: true,
+                        maintainAspectRatio: false,
+                        plugins: {
+                            legend: {
+                                labels: { color: '#cbd5e1', font: { family: 'Inter', size: 12 } }
+                            }
+                        },
+                        scales: {
+                            x: {
+                                grid: { color: 'rgba(255, 255, 255, 0.05)' },
+                                ticks: { color: '#64748b', font: { family: 'JetBrains Mono' } }
+                            },
+                            y: {
+                                beginAtZero: true,
+                                grid: { color: 'rgba(255, 255, 255, 0.05)' },
+                                ticks: { color: '#64748b', font: { family: 'JetBrains Mono' } },
+                                title: { display: true, text: 'Volume (kL)', color: '#64748b' }
+                            }
+                        }
+                    }
+                });
+            }
+
+            function renderLogs(logs) {
+                const tableBody = document.getElementById('auditTableBody');
+                tableBody.innerHTML = '';
+
+                logs.forEach(log => {
+                    const isCritical = log.status === 'CRITICAL_BREACH';
+                    const badgeClass = isCritical ? 'badge-rose' : 'badge-amber';
+                    
+                    const row = `
+                        <tr>
+                            <td class="ps-4 text-dim">${log.time}</td>
+                            <td class="fw-semibold text-cyan">${log.meterId}</td>
+                            <td><span class="badge badge-cyan font-sans">${log.sector}</span></td>
+                            <td class="fw-semibold text-heading">${log.volume} kL</td>
+                            <td class="text-rose fw-bold">${log.sigma}</td>
+                            <td>
+                                <span class="badge ${badgeClass} font-sans">
+                                    <i class="fa-solid fa-triangle-exclamation me-1"></i> ${log.status}
+                                </span>
+                            </td>
+                        </tr>
+                    `;
+                    tableBody.innerHTML += row;
+                });
+            }
+
+            function handleIngest(e) {
+                e.preventDefault();
+                
+                const meterId = document.getElementById('inputMeterId').value;
+                const volume = parseFloat(document.getElementById('inputVolume').value);
+                if (isNaN(volume)) return;
+
+                let sector = 'Residential';
+                let baseline = 35.0;
+                if (meterId.includes('AGR')) { sector = 'Agricultural'; baseline = 65.0; }
+                if (meterId.includes('IND')) { sector = 'Industrial'; baseline = 90.0; }
+
+                const currentTime = new Date().toLocaleTimeString('en-US', { hour12: false });
+
+                chartInstance.data.labels.shift();
+                chartInstance.data.labels.push(currentTime.substring(0, 5));
+                chartInstance.data.datasets[0].data.shift();
+                chartInstance.data.datasets[0].data.push(volume);
+                chartInstance.update();
+
+                if (volume > baseline) {
+                    const dev = ((volume - baseline) / 5.0 + 3.0).toFixed(1);
+                    initialLogs.unshift({
+                        time: currentTime,
+                        meterId: meterId,
+                        sector: sector,
+                        volume: volume,
+                        sigma: `+${dev}σ`,
+                        status: volume > 90 ? 'CRITICAL_BREACH' : 'ANOMALY_WARNING'
+                    });
+                    renderLogs(initialLogs);
+
+                    const anomalyKpi = document.getElementById('kpiAnomalies');
+                    const currentVal = parseInt(anomalyKpi.innerText);
+                    anomalyKpi.childNodes[0].nodeValue = (currentVal + 1) + ' ';
+                }
+
+                document.getElementById('inputVolume').value = '';
+            }
+
+            function toggleAutoStream(enabled) {
+                if (enabled) {
+                    autoStreamInterval = setInterval(() => {
+                        const randomVol = (Math.random() * 85 + 15).toFixed(1);
+                        document.getElementById('inputVolume').value = randomVol;
+                        document.getElementById('ingestForm').dispatchEvent(new Event('submit'));
+                    }, 3000);
+                } else {
+                    clearInterval(autoStreamInterval);
+                }
+            }
+
+            initChart();
+            renderLogs(initialLogs);
+
+            document.getElementById('ingestForm').addEventListener('submit', handleIngest);
+            document.getElementById('autoStreamSwitch').addEventListener('change', (e) => toggleAutoStream(e.target.checked));
+        });
+    </script>
+</body>
+</html>

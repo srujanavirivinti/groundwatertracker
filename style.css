@@ -1,0 +1,163 @@
+@import url('https://fonts.googleapis.com/css2?family=Fira+Code:wght@400;500;700&family=Share+Tech+Mono&display=swap');
+
+:root {
+    --bg-dark: #050805;
+    --card-bg: rgba(10, 20, 10, 0.85);
+    --neon-green: #00ff66;
+    --neon-green-dim: rgba(0, 255, 102, 0.15);
+    --neon-green-glow: rgba(0, 255, 102, 0.4);
+    --border-green: rgba(0, 255, 102, 0.25);
+    --text-bright: #ffffff;
+    --text-green: #00ff66;
+    --text-muted: #6b8e73;
+    --danger-red: #ff3366;
+}
+
+body {
+    background-color: var(--bg-dark);
+    background-image: 
+        radial-gradient(circle at 50% 0%, rgba(0, 255, 102, 0.08) 0%, transparent 60%),
+        linear-gradient(rgba(0, 255, 102, 0.02) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(0, 255, 102, 0.02) 1px, transparent 1px);
+    background-size: 100% 100%, 30px 30px, 30px 30px;
+    font-family: 'Fira Code', monospace;
+    color: var(--text-bright);
+    min-height: 100vh;
+}
+
+/* Cyber Header */
+.app-header {
+    background: #020502;
+    border-bottom: 1px solid var(--border-green);
+    box-shadow: 0 0 15px rgba(0, 255, 102, 0.15);
+}
+
+.brand-title {
+    color: var(--neon-green);
+    font-family: 'Share Tech Mono', monospace;
+    letter-spacing: 1px;
+    text-shadow: 0 0 8px var(--neon-green-glow);
+}
+
+.brand-icon {
+    width: 44px;
+    height: 44px;
+    background: #000000;
+    border: 1px solid var(--neon-green);
+    border-radius: 8px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    box-shadow: 0 0 10px var(--neon-green-glow);
+}
+
+/* Matrix Cards */
+.card {
+    background: var(--card-bg) !important;
+    border: 1px solid var(--border-green) !important;
+    border-radius: 10px !important;
+    box-shadow: 0 0 20px rgba(0, 0, 0, 0.8) !important;
+    transition: all 0.25s ease;
+}
+
+.metric-card:hover {
+    border-color: var(--neon-green) !important;
+    box-shadow: 0 0 20px var(--neon-green-glow) !important;
+    transform: translateY(-2px);
+}
+
+.metric-icon-wrapper {
+    width: 48px;
+    height: 48px;
+    border-radius: 8px;
+    border: 1px solid var(--neon-green);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1.25rem;
+    background: var(--neon-green-dim);
+    color: var(--neon-green);
+    box-shadow: 0 0 10px var(--neon-green-dim);
+}
+
+/* Green Badges & Accents */
+.bg-neon-subtle {
+    background: var(--neon-green-dim) !important;
+    color: var(--neon-green) !important;
+    border: 1px solid var(--border-green);
+}
+
+.bg-danger-subtle {
+    background: rgba(255, 51, 102, 0.15) !important;
+    color: var(--danger-red) !important;
+    border: 1px solid rgba(255, 51, 102, 0.4);
+}
+
+/* Cyber Form Inputs */
+.form-control, .form-select {
+    background: #020502 !important;
+    border: 1px solid var(--border-green) !important;
+    color: var(--neon-green) !important;
+    border-radius: 6px !important;
+    font-family: 'Fira Code', monospace;
+}
+
+.form-control:focus, .form-select:focus {
+    border-color: var(--neon-green) !important;
+    box-shadow: 0 0 12px var(--neon-green-glow) !important;
+}
+
+.input-group-text {
+    background: #0a140a !important;
+    border: 1px solid var(--border-green) !important;
+    color: var(--text-muted) !important;
+}
+
+/* Neon Green Action Button */
+.btn-neon {
+    background: var(--neon-green) !important;
+    color: #000000 !important;
+    font-weight: 700;
+    border: none !important;
+    border-radius: 6px !important;
+    box-shadow: 0 0 15px var(--neon-green-glow);
+    transition: all 0.2s ease;
+}
+
+.btn-neon:hover {
+    background: #33ff85 !important;
+    box-shadow: 0 0 25px var(--neon-green);
+    transform: scale(1.01);
+}
+
+/* Terminal Style Table */
+.table {
+    --bs-table-bg: transparent !important;
+    color: var(--text-bright) !important;
+}
+
+.table-dark-custom {
+    background: rgba(0, 255, 102, 0.05) !important;
+    color: var(--neon-green) !important;
+}
+
+.table th {
+    font-size: 0.75rem;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    border-bottom: 1px solid var(--border-green) !important;
+    color: var(--text-muted);
+}
+
+.table td {
+    border-bottom: 1px solid rgba(0, 255, 102, 0.08) !important;
+}
+
+.text-neon {
+    color: var(--neon-green) !important;
+}
+
+.form-check-input:checked {
+    background-color: var(--neon-green) !important;
+    border-color: var(--neon-green) !important;
+}
